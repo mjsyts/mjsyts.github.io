@@ -14,4 +14,4 @@ robots: noindex
 ---
 
 ## Overview
-A blank panel. Keeps you from shocking yourself and keeps dust out of the back-box cavity.
+A blank panel. Protects you from shocking yourself and keeps dust out of the back-box cavity.

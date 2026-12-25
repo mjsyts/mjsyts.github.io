@@ -15,7 +15,7 @@ robots: noindex
 ---
 
 ## Overview
-Petrified Forest is a four-stage polyphonic sample and hold. Each stage samples its input on a trigger and holds the value until the next one. With nothing patched to IN, a stage samples random voltages instead. AMOUNT adds jitter to the held value and BIAS offsets it. PUSH triggers a stage by hand, and also triggers every stage below it.
+Four-stage polyphonic sample and hold. Each stage samples its input on a trigger and holds the value until the next one. With nothing patched to IN, a stage samples random voltages instead. AMOUNT adds jitter to the held value and BIAS offsets it. PUSH triggers a stage by hand, and also triggers every stage below it.
 
 ## Controls
 - **PUSH** (1–4): Triggers its stage by hand. Pushing a stage also triggers every stage below it.

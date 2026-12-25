@@ -9,7 +9,7 @@ New modules get a stub.
 import json, os, re, sys
 
 os.makedirs("_mps", exist_ok=True)
-STUB = "\n## Overview\n\n## Controls\n\n## Inputs\n\n## Outputs\n\n## Tips\n"
+STUB = "\n## Overview\n\n## Controls\n\n## Inputs\n\n## Outputs\n\n## Tips\n\n## About the Park\n"
 OWNED = ["title", "tier", "tags", "tagline"]
 
 def parse(path):
