@@ -1,89 +1,40 @@
 (function () {
-  // ---- Module carousel: swipe / drag / arrows / dots / keys; the centered module's manual shows below ----
-  var track = document.querySelector('.track');
-  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var panels = Array.prototype.slice.call(document.querySelectorAll('.manual'));
-  var prevBtn = document.querySelector('.car-btn.prev'), nextBtn = document.querySelector('.car-btn.next');
-  var dotsEl = document.querySelector('.dots');
-  var active = -1;
+  // ---- Docs: module list on the side, one manual at a time, filtered by tag ----
+  var docs = document.querySelector('.docs');
+  var items = Array.prototype.slice.call(document.querySelectorAll('.modlist button'));
+  var manuals = Array.prototype.slice.call(document.querySelectorAll('.manual'));
+  var filters = document.querySelector('.filters');
+  var paper = document.querySelector('.paper');
 
-  function slug(i) { return slides[i].dataset.module; }
-  function centerOf(i) { var s = slides[i]; return s.offsetLeft + s.offsetWidth / 2 - track.clientWidth / 2; }
-  function goTo(i, instant) {
-    i = Math.max(0, Math.min(slides.length - 1, i));
-    track.style.scrollBehavior = instant ? 'auto' : '';
-    track.scrollTo({ left: centerOf(i) });
-    if (instant) { track.style.scrollBehavior = ''; }
-    setActive(i, !instant);
-  }
-  function setActive(i, push) {
-    if (i === active) return;
-    active = i;
-    slides.forEach(function (s, n) { s.classList.toggle('is-active', n === i); });
-    panels.forEach(function (p) { p.hidden = p.id !== 'manual-' + slug(i); });
-    Array.prototype.forEach.call(dotsEl.children, function (d, n) {
-      d.classList.toggle('is-active', n === i); d.setAttribute('aria-selected', n === i ? 'true' : 'false');
-    });
-    if (prevBtn) prevBtn.disabled = i === 0;
-    if (nextBtn) nextBtn.disabled = i === slides.length - 1;
-    if (push) { try { history.replaceState(null, '', '#' + slug(i)); } catch (e) {} }
-  }
-  function nearest() {
-    var mid = track.scrollLeft + track.clientWidth / 2, best = 0, bd = 1e9;
-    slides.forEach(function (s, n) { var d = Math.abs(s.offsetLeft + s.offsetWidth / 2 - mid); if (d < bd) { bd = d; best = n; } });
-    return best;
+  function show(btn, push) {
+    var slug = btn.dataset.module;
+    items.forEach(function (b) { b.setAttribute('aria-current', b === btn ? 'true' : 'false'); });
+    manuals.forEach(function (m) { m.hidden = m.id !== 'manual-' + slug; });
+    paper.scrollTop = 0;
+    var list = btn.closest('.modlist');   // narrow screens: keep the picked name in view in the strip
+    list.scrollLeft += btn.getBoundingClientRect().left - list.getBoundingClientRect().left - 10;
+    if (push) { try { history.replaceState(null, '', '#' + slug); } catch (e) {} }
   }
 
-  if (track && slides.length) {
-    var multi = slides.length > 1;
-    var car = document.querySelector('.carousel');
-    if (!multi) car.classList.add('single');
-    requestAnimationFrame(function () { requestAnimationFrame(function () { car.classList.add('is-ready'); }); });
-    slides.forEach(function (s, n) {
-      var d = document.createElement('button');
-      d.className = 'dot'; d.setAttribute('role', 'tab'); d.setAttribute('aria-label', s.getAttribute('aria-label'));
-      d.addEventListener('click', function () { goTo(n); });
-      dotsEl.appendChild(d);
-      s.addEventListener('click', function () { if (n !== active) goTo(n); });
-    });
-    if (multi) { prevBtn.hidden = false; nextBtn.hidden = false; } else { dotsEl.hidden = true; }
-    if (prevBtn) prevBtn.addEventListener('click', function () { goTo(active - 1); });
-    if (nextBtn) nextBtn.addEventListener('click', function () { goTo(active + 1); });
-
-    var ticking = false;
-    track.addEventListener('scroll', function () {
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(function () { ticking = false; setActive(nearest(), true); });
-    }, { passive: true });
-    track.tabIndex = 0;
-    track.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(active + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(active - 1); }
-    });
-
-    // Mouse drag (touch already swipes natively).
-    var drag = null;
-    track.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.button !== 0 || !multi) return;
-      drag = { x: e.clientX, left: track.scrollLeft, moved: false };
-    });
-    window.addEventListener('pointermove', function (e) {
-      if (!drag) return;
-      var dx = e.clientX - drag.x;
-      if (Math.abs(dx) > 4 && !drag.moved) { drag.moved = true; track.style.scrollSnapType = 'none'; track.style.scrollBehavior = 'auto'; track.style.cursor = 'grabbing'; }
-      if (drag.moved) track.scrollLeft = drag.left - dx;
-    });
-    window.addEventListener('pointerup', function () {
-      if (!drag) return;
-      var moved = drag.moved; drag = null;
-      if (moved) { track.style.scrollSnapType = ''; track.style.cursor = ''; goTo(nearest()); setTimeout(function () { track.style.scrollBehavior = ''; }, 0); }
-    });
-    track.addEventListener('click', function (e) { if (drag && drag.moved) e.stopPropagation(); }, true);
-
+  if (docs && items.length) {
+    items.forEach(function (b) { b.addEventListener('click', function () { show(b, true); }); });
     var hash = location.hash.slice(1);
-    var start = Math.max(0, slides.findIndex(function (s) { return s.dataset.module === hash; }));
-    window.addEventListener('load', function () { goTo(start, true); });
-    goTo(start, true);
+    var linked = items.filter(function (b) { return b.dataset.module === hash; })[0];
+    show(linked || items[0]);
+    if (linked) window.addEventListener('load', function () { docs.scrollIntoView(); });
+
+    filters.hidden = false;
+    filters.addEventListener('click', function (e) {
+      var chip = e.target.closest('button');
+      if (!chip) return;
+      var tag = chip.dataset.tag;
+      Array.prototype.forEach.call(filters.children, function (c) { c.setAttribute('aria-pressed', c === chip ? 'true' : 'false'); });
+      items.forEach(function (b) { b.hidden = tag !== 'all' && b.dataset.tags.split(',').indexOf(tag) < 0; });
+      Array.prototype.forEach.call(document.querySelectorAll('.tier'), function (t) { t.hidden = !t.querySelector('button:not([hidden])'); });
+      var visible = items.filter(function (b) { return !b.hidden; });
+      var current = visible.filter(function (b) { return b.getAttribute('aria-current') === 'true'; })[0];
+      if (!current && visible.length) show(visible[0], true);
+    });
   }
 
   // ---- Panel theme: Day / Night, remembered per browser ----
