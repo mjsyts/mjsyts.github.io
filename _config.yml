@@ -54,6 +54,9 @@ nav:
   - title: Tools
     url: /tools/
     status: live
+  - title: Modular Park Service
+    url: /mps/
+    status: live
 
 show_drafts_nav: false
 
