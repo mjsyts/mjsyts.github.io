@@ -46,7 +46,7 @@ world: true     # static backdrop behind the sign (assets/images/mps/world.webp)
           <h2 class="name">{{ m.title }}</h2>
           {% if m.type %}<p class="type">{{ m.type }}</p>{% endif %}
           <p class="tagline">{{ m.tagline }}</p>
-          <p class="meta">{{ m.tier | capitalize }} &middot; {{ m.hp }} HP</p>
+          <p class="meta">{{ m.tier | capitalize }} &middot; {{ m.hp }} HP{% if m.slug != 'blank' %} &middot; Polyphony: {% if m.tags contains 'polyphonic' %}&#10003;{% else %}&#10007;{% endif %}{% endif %}</p>
         </header>
         <div class="body">{{ m.content | markdownify }}</div>
       </div>
