@@ -1,7 +1,7 @@
 ---
 title: Bryce Canyon LFSR
 tier: premium
-tags: [oscillator, low-frequency oscillator, noise, random, sequencer]
+tags: [oscillator, low-frequency oscillator, noise, random, sequencer, polyphonic]
 tagline: "LFSR noise generator"
 type: LFSR
 order: 11
@@ -25,14 +25,14 @@ Pitched noise from a linear-feedback shift register, with adjustable length from
 - **RESET**: Button with light.
 
 ## Inputs
-- **V/OCT**: 1V/octave clock frequency.
-- **FM**: Frequency CV.
-- **TRIG**: Trigger input.
-- **LENGTH**: Shift register length CV.
-- **RESET**: Reset trigger.
+- **V/OCT**: 1V/octave clock frequency, polyphonic.
+- **FM**: Frequency CV, polyphonic.
+- **TRIG**: Trigger input, polyphonic.
+- **LENGTH**: Shift register length CV, polyphonic.
+- **RESET**: Reset trigger, polyphonic.
 
 ## Outputs
-- **OUT**: Audio output.
+- **OUT**: Audio output, polyphonic.
 
 ## Tips
 - Each LENGTH has its own character, and longer doesn't always mean noisier. Step through them to find ones you like.
